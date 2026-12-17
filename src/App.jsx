@@ -36,7 +36,7 @@ export function App() {
   const [lang, setLang] = useState(() => loadStored('barber_lang', 'uz'));
   const [theme, setTheme] = useState(() => loadStored('barber_theme', 'dark'));
   const [barbers, setBarbers] = useState(() =>
-    loadStored('barber_staff_v1', INITIAL_BARBERS)
+    loadStored('barber_staff_v2', INITIAL_BARBERS)
   );
   const [hairstyles, setHairstyles] = useState(() =>
     loadStored('barber_styles_v2', INITIAL_HAIRSTYLES)
@@ -92,7 +92,7 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    localStorage.setItem('barber_staff_v1', JSON.stringify(barbers));
+    localStorage.setItem('barber_staff_v2', JSON.stringify(barbers));
   }, [barbers]);
 
   useEffect(() => {

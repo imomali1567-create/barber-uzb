@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TIME_SLOTS, getUpcomingDates } from '../data/barbers.js';
+import { TIME_SLOTS, getBarberPhoto, getUpcomingDates } from '../data/barbers.js';
 import { getHairstylePhoto } from '../data/hairstyles.js';
 import { sendTelegramMessage } from '../services/telegram.js';
 
@@ -674,9 +674,24 @@ export function AdminPanel({
                   {barberStats.map((b) => (
                     <tr key={b.id}>
                       <td>
-                        <strong>{b.name}</strong>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                          {b.role[lang] || b.role.uz}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <img
+                            src={getBarberPhoto(b)}
+                            alt={b.name}
+                            style={{
+                              width: 38,
+                              height: 38,
+                              borderRadius: 10,
+                              objectFit: 'cover',
+                              objectPosition: 'center 20%',
+                            }}
+                          />
+                          <div>
+                            <strong>{b.name}</strong>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                              {b.role[lang] || b.role.uz}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td>
@@ -848,7 +863,14 @@ export function AdminPanel({
                 <article key={barber.id} className="admin-barber-card">
                   <div className="barber-card-top">
                     <div className="barber-identity">
-                      <div className="barber-avatar">{barber.initials}</div>
+                      <div className="barber-avatar">
+                        <img
+                          src={getBarberPhoto(barber)}
+                          alt={barber.name}
+                          className="barber-avatar-img"
+                          loading="lazy"
+                        />
+                      </div>
                       <div>
                         <h3 className="barber-name">{barber.name}</h3>
                         <div className="barber-role">

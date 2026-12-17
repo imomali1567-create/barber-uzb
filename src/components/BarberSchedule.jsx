@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TIME_SLOTS, getUpcomingDates } from '../data/barbers.js';
+import { TIME_SLOTS, getBarberPhoto, getUpcomingDates } from '../data/barbers.js';
 
 function getCurrentHourSlot() {
   const nowHour = new Date().getHours();
@@ -78,11 +78,21 @@ export function BarberSchedule({
               <article key={barber.id} className="barber-schedule-card">
                 <div className="barber-card-top">
                   <div className="barber-identity">
-                    <div className="barber-avatar">{barber.initials}</div>
+                    <div className="barber-avatar">
+                      <img
+                        src={getBarberPhoto(barber)}
+                        alt={barber.name}
+                        className="barber-avatar-img"
+                        loading="lazy"
+                      />
+                    </div>
                     <div>
                       <h3 className="barber-name">{barber.name}</h3>
                       <div className="barber-role">
                         {barber.role[lang] || barber.role.uz}
+                      </div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--accent)', fontWeight: 600, marginTop: 2 }}>
+                        ★ {barber.rating} • {barber.diplomas.length} {t.diplomasCount}
                       </div>
                     </div>
                   </div>

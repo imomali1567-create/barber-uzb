@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TIME_SLOTS, getUpcomingDates } from '../data/barbers.js';
+import { TIME_SLOTS, getBarberPhoto, getUpcomingDates } from '../data/barbers.js';
+import { getHairstylePhoto } from '../data/hairstyles.js';
 
 export function BookingModal({
   onClose,
@@ -110,6 +111,70 @@ export function BookingModal({
               </select>
             </div>
           </div>
+
+          {(() => {
+            const pickedBarber = barbers.find((b) => b.id === barberId);
+            const pickedStyle = hairstyles.find((h) => h.id === Number(styleId));
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border-color)',
+                  marginBottom: 14,
+                  flexWrap: 'wrap',
+                }}
+              >
+                {pickedStyle && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <img
+                      src={getHairstylePhoto(pickedStyle)}
+                      alt={pickedStyle.name}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 10,
+                        objectFit: 'cover',
+                        objectPosition: 'center 20%',
+                      }}
+                    />
+                    <div style={{ fontSize: '0.82rem' }}>
+                      <div style={{ fontWeight: 700 }}>{pickedStyle.name}</div>
+                      <div style={{ color: 'var(--text-muted)' }}>
+                        {new Intl.NumberFormat('ru-RU').format(pickedStyle.price)} {t.currency}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {pickedBarber && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <img
+                      src={getBarberPhoto(pickedBarber)}
+                      alt={pickedBarber.name}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 10,
+                        objectFit: 'cover',
+                        objectPosition: 'center 18%',
+                      }}
+                    />
+                    <div style={{ fontSize: '0.82rem' }}>
+                      <div style={{ fontWeight: 700 }}>{pickedBarber.name}</div>
+                      <div style={{ color: 'var(--accent)' }}>
+                        {pickedBarber.experienceYears} {t.yearsExp} • ★ {pickedBarber.rating}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="form-field">
             <label className="form-label">{t.selectDate}</label>

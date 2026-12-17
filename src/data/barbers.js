@@ -13,11 +13,18 @@ export const TIME_SLOTS = [
   '20:00',
 ];
 
+export function getBarberPhoto(barber) {
+  if (barber?.photo) return barber.photo;
+  const id = barber?.id || 'b1';
+  return `/barbers/${id}.jpg`;
+}
+
 export const INITIAL_BARBERS = [
   {
     id: 'b1',
     name: 'Sardorbek Alimov',
     initials: 'SA',
+    photo: '/barbers/b1.jpg',
     experienceYears: 11,
     rating: 4.98,
     phone: '+998 90 311 22 01',
@@ -59,6 +66,7 @@ export const INITIAL_BARBERS = [
     id: 'b2',
     name: 'Jamshidbek Tursunov',
     initials: 'JT',
+    photo: '/barbers/b2.jpg',
     experienceYears: 9,
     rating: 4.95,
     phone: '+998 90 311 22 02',
@@ -100,6 +108,7 @@ export const INITIAL_BARBERS = [
     id: 'b3',
     name: 'Boburmirzo Qodirov',
     initials: 'BQ',
+    photo: '/barbers/b3.jpg',
     experienceYears: 8,
     rating: 4.93,
     phone: '+998 90 311 22 03',
@@ -141,6 +150,7 @@ export const INITIAL_BARBERS = [
     id: 'b4',
     name: 'Dostonbek Karimov',
     initials: 'DK',
+    photo: '/barbers/b4.jpg',
     experienceYears: 7,
     rating: 4.91,
     phone: '+998 90 311 22 04',
@@ -174,6 +184,7 @@ export const INITIAL_BARBERS = [
     id: 'b5',
     name: 'Azizbek Normatov',
     initials: 'AN',
+    photo: '/barbers/b5.jpg',
     experienceYears: 6,
     rating: 4.89,
     phone: '+998 90 311 22 05',
@@ -215,6 +226,7 @@ export const INITIAL_BARBERS = [
     id: 'b6',
     name: 'Shoxrux Rustamov',
     initials: 'SR',
+    photo: '/barbers/b6.jpg',
     experienceYears: 5,
     rating: 4.88,
     phone: '+998 90 311 22 06',
@@ -248,6 +260,7 @@ export const INITIAL_BARBERS = [
     id: 'b7',
     name: 'Ulug‘bek Xolmatov',
     initials: 'UX',
+    photo: '/barbers/b7.jpg',
     experienceYears: 4,
     rating: 4.87,
     phone: '+998 90 311 22 07',

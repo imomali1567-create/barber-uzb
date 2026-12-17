@@ -577,11 +577,12 @@
 }
 
 .barber-avatar {
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent-soft), var(--bg-secondary));
-  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-strong);
+  overflow: hidden;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -589,6 +590,14 @@
   font-size: 1.1rem;
   color: var(--accent);
   flex-shrink: 0;
+}
+
+.barber-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
 }
 
 .barber-name {
