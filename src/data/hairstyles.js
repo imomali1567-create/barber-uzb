@@ -9,7 +9,7 @@ export const HAIRSTYLE_CATEGORIES = [
   'beard',
 ];
 
-export const INITIAL_HAIRSTYLES = [
+const RAW_HAIRSTYLES = [
   // TOP 2026 & FADE / TEXTURED
   {
     id: 1,
@@ -725,3 +725,27 @@ export const INITIAL_HAIRSTYLES = [
     },
   },
 ];
+
+const SILHOUETTE_PHOTO_POOL = {
+  crop: ['/hairstyles/crop-fade.jpg', '/hairstyles/barber-cut.jpg'],
+  mullet: ['/hairstyles/burst-mullet.jpg', '/hairstyles/wolf-curtain.jpg'],
+  slick: ['/hairstyles/slick-back.jpg', '/hairstyles/classic-sidepart.jpg'],
+  fade: ['/hairstyles/skin-fade.jpg', '/hairstyles/barber-cut.jpg', '/hairstyles/crop-fade.jpg'],
+  pomp: ['/hairstyles/pompadour.jpg', '/hairstyles/slick-back.jpg'],
+  curly: ['/hairstyles/curly-taper.jpg', '/hairstyles/burst-mullet.jpg'],
+  buzz: ['/hairstyles/buzz-cut.jpg', '/hairstyles/skin-fade.jpg'],
+  medium: ['/hairstyles/wolf-curtain.jpg', '/hairstyles/classic-sidepart.jpg'],
+  beard: ['/hairstyles/beard-sculpt.jpg', '/hairstyles/beard-fade.jpg', '/hairstyles/barber-cut.jpg'],
+};
+
+export function getHairstylePhoto(styleItem) {
+  if (styleItem?.image) return styleItem.image;
+  const pool = SILHOUETTE_PHOTO_POOL[styleItem?.silhouette] || SILHOUETTE_PHOTO_POOL.crop;
+  const idx = ((styleItem?.id || 1) - 1) % pool.length;
+  return pool[idx];
+}
+
+export const INITIAL_HAIRSTYLES = RAW_HAIRSTYLES.map((item) => ({
+  ...item,
+  image: getHairstylePhoto(item),
+}));

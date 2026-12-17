@@ -5,7 +5,6 @@ import { AdminPanel } from './components/AdminPanel.jsx';
 import { BarberSchedule } from './components/BarberSchedule.jsx';
 import { BookingModal } from './components/BookingModal.jsx';
 import { Footer } from './components/Footer.jsx';
-import { HairstyleIllustration } from './components/HairstyleIllustration.jsx';
 import { Header } from './components/Header.jsx';
 import { ProductCard } from './components/ProductCard.jsx';
 import {
@@ -16,6 +15,7 @@ import {
 import {
   HAIRSTYLE_CATEGORIES,
   INITIAL_HAIRSTYLES,
+  getHairstylePhoto,
 } from './data/hairstyles.js';
 import { TRANSLATIONS } from './data/translations.js';
 import {
@@ -39,10 +39,19 @@ export function App() {
     loadStored('barber_staff_v1', INITIAL_BARBERS)
   );
   const [hairstyles, setHairstyles] = useState(() =>
-    loadStored('barber_styles_v1', INITIAL_HAIRSTYLES)
+    loadStored('barber_styles_v2', INITIAL_HAIRSTYLES)
   );
   const [bookings, setBookings] = useState(() =>
     loadStored('barber_bookings_v1', createInitialBookings())
+  );
+  const [auditLogs, setAuditLogs] = useState(() =>
+    loadStored('barber_audit_v1', [
+      {
+        id: 'log-init',
+        action: 'System initialized: 7 barbers, 50 men’s hairstyles active',
+        time: new Date().toLocaleTimeString(),
+      },
+    ])
   );
   const [telegramConfig, setTelegramConfig] = useState(() => {
     const defaults = getDefaultTelegramConfig();
@@ -87,12 +96,16 @@ export function App() {
   }, [barbers]);
 
   useEffect(() => {
-    localStorage.setItem('barber_styles_v1', JSON.stringify(hairstyles));
+    localStorage.setItem('barber_styles_v2', JSON.stringify(hairstyles));
   }, [hairstyles]);
 
   useEffect(() => {
     localStorage.setItem('barber_bookings_v1', JSON.stringify(bookings));
   }, [bookings]);
+
+  useEffect(() => {
+    localStorage.setItem('barber_audit_v1', JSON.stringify(auditLogs));
+  }, [auditLogs]);
 
   useEffect(() => {
     localStorage.setItem('barber_telegram_v1', JSON.stringify(telegramConfig));
@@ -153,6 +166,17 @@ export function App() {
     setBookingModalOpen(true);
   };
 
+  const logAudit = (action) => {
+    setAuditLogs((prev) => [
+      {
+        id: `log-${Date.now()}`,
+        action,
+        time: new Date().toLocaleTimeString(),
+      },
+      ...prev.slice(0, 49),
+    ]);
+  };
+
   const handleConfirmBooking = (newBooking) => {
     const created = {
       id: `bk-${Date.now()}`,
@@ -163,6 +187,9 @@ export function App() {
 
     const barber = barbers.find((b) => b.id === newBooking.barberId);
     const style = hairstyles.find((h) => h.id === newBooking.styleId);
+    logAudit(
+      `Booking created: ${created.clientName} → ${barber?.name || newBooking.barberId} (${created.date} ${created.time})`
+    );
     void sendBookingToTelegram({
       config: telegramConfig,
       booking: created,
@@ -176,6 +203,19 @@ export function App() {
     setBookings((prev) =>
       prev.map((b) => (b.id === bookingId ? { ...b, status } : b))
     );
+    logAudit(`Booking ${bookingId} status updated → ${status}`);
+  };
+
+  const handleDeleteBooking = (bookingId) => {
+    setBookings((prev) => prev.filter((b) => b.id !== bookingId));
+    logAudit(`Deleted booking ${bookingId}`);
+  };
+
+  const handleUpdateBarber = (barberId, updates) => {
+    setBarbers((prev) =>
+      prev.map((b) => (b.id === barberId ? { ...b, ...updates } : b))
+    );
+    logAudit(`Updated barber profile (${barberId})`);
   };
 
   const handleAddDiploma = (barberId, diploma) => {
@@ -184,6 +224,46 @@ export function App() {
         b.id === barberId ? { ...b, diplomas: [...b.diplomas, diploma] } : b
       )
     );
+    logAudit(`Added diploma "${diploma.title}" to barber ${barberId}`);
+  };
+
+  const handleDeleteDiploma = (barberId, diplomaId) => {
+    setBarbers((prev) =>
+      prev.map((b) =>
+        b.id === barberId
+          ? { ...b, diplomas: b.diplomas.filter((d) => d.id !== diplomaId) }
+          : b
+      )
+    );
+    logAudit(`Removed diploma ${diplomaId} from barber ${barberId}`);
+  };
+
+  const handleAddHairstyle = (newStyle) => {
+    const nextId =
+      hairstyles.reduce((max, h) => Math.max(max, h.id), 0) + 1;
+    const created = {
+      id: nextId,
+      ...newStyle,
+      image: getHairstylePhoto({ id: nextId, silhouette: newStyle.silhouette }),
+    };
+    setHairstyles((prev) => [created, ...prev]);
+    logAudit(`Added new hairstyle #${nextId}: ${created.name}`);
+  };
+
+  const handleUpdateStylePrice = (styleId, price) => {
+    setHairstyles((prev) =>
+      prev.map((s) => (s.id === styleId ? { ...s, price } : s))
+    );
+  };
+
+  const handleBulkAdjustPrices = (multiplier) => {
+    setHairstyles((prev) =>
+      prev.map((s) => ({
+        ...s,
+        price: Math.round((s.price * multiplier) / 5000) * 5000,
+      }))
+    );
+    logAudit(`Bulk adjusted all 50 hairstyle prices (×${multiplier})`);
   };
 
   const handleToggleStyleTrend = (styleId) => {
@@ -192,12 +272,21 @@ export function App() {
         s.id === styleId ? { ...s, isTrend2026: !s.isTrend2026 } : s
       )
     );
+    logAudit(`Toggled 2026 trend flag for hairstyle #${styleId}`);
   };
 
   const handleToggleStyleActive = (styleId) => {
     setHairstyles((prev) =>
       prev.map((s) => (s.id === styleId ? { ...s, hidden: !s.hidden } : s))
     );
+    logAudit(`Toggled visibility for hairstyle #${styleId}`);
+  };
+
+  const handleResetDemoData = () => {
+    setBarbers(INITIAL_BARBERS);
+    setHairstyles(INITIAL_HAIRSTYLES);
+    setBookings(createInitialBookings());
+    logAudit('Reset all barbers, hairstyles & bookings to factory defaults');
   };
 
   const categoryLabelMap = {
@@ -228,12 +317,22 @@ export function App() {
       {activeView === 'admin' && isAdminAuthed ? (
         <AdminPanel
           barbers={barbers}
+          onUpdateBarber={handleUpdateBarber}
           onAddDiploma={handleAddDiploma}
+          onDeleteDiploma={handleDeleteDiploma}
           bookings={bookings}
+          onAddBooking={handleConfirmBooking}
           onUpdateBookingStatus={handleUpdateBookingStatus}
+          onDeleteBooking={handleDeleteBooking}
           hairstyles={hairstyles}
+          onAddHairstyle={handleAddHairstyle}
+          onUpdateStylePrice={handleUpdateStylePrice}
+          onBulkAdjustPrices={handleBulkAdjustPrices}
           onToggleStyleTrend={handleToggleStyleTrend}
           onToggleStyleActive={handleToggleStyleActive}
+          auditLogs={auditLogs}
+          onLogAudit={logAudit}
+          onResetDemoData={handleResetDemoData}
           telegramConfig={telegramConfig}
           onSaveTelegramConfig={setTelegramConfig}
           onBackToSite={() => setActiveView('site')}
@@ -314,9 +413,10 @@ export function App() {
 
                   <div className="trend-feature-box">
                     <div className="trend-art-frame">
-                      <HairstyleIllustration
-                        silhouette={heroFeaturedStyle.silhouette}
-                        size={114}
+                      <img
+                        src={getHairstylePhoto(heroFeaturedStyle)}
+                        alt={heroFeaturedStyle.name}
+                        className="trend-photo"
                       />
                     </div>
                     <div>

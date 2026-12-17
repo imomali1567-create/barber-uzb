@@ -1,4 +1,4 @@
-import { HairstyleIllustration } from './HairstyleIllustration.jsx';
+import { getHairstylePhoto } from '../data/hairstyles.js';
 
 export function ProductCard({ styleItem, lang, t, onBookStyle }) {
   const categoryLabels = {
@@ -11,17 +11,24 @@ export function ProductCard({ styleItem, lang, t, onBookStyle }) {
   };
 
   const formattedPrice = new Intl.NumberFormat('ru-RU').format(styleItem.price);
+  const photoSrc = getHairstylePhoto(styleItem);
 
   return (
     <article className="product-card">
       <div className="product-card-visual">
+        <img
+          src={photoSrc}
+          alt={styleItem.name}
+          className="product-photo"
+          loading="lazy"
+        />
+        <div className="product-visual-overlay" />
         <span className="product-number">#{String(styleItem.id).padStart(2, '0')}</span>
         {styleItem.isTrend2026 && (
           <span className="product-trend-badge">
             {styleItem.rank2026 === 1 ? t.trend2026Badge : '2026 Trend'}
           </span>
         )}
-        <HairstyleIllustration silhouette={styleItem.silhouette} size={102} />
       </div>
 
       <div className="product-card-body">
